@@ -133,6 +133,8 @@ class LTA {
 
 		/* time average one scan */
 		void time_average ( int iscan, vf_type& inout );
+		/* time average one scan with two central moments */
+		void time_average ( int iscan, vf_type& inout, vf_type& inout2 );
 
 		/* one baseline (time, channel, corr) data */
 		void get_baseline ( const int iscan, const antname_t& ant1, const antname_t& ant2, vc_type& inout );

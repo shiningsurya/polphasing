@@ -80,7 +80,8 @@ int main(int argc, char *argv[]) {
 	lta_path  = argv[optind];
 	optind++;
 
-	std::cout << "[inputs] lta=" << lta_path << " ofile=" << ofile << std::endl;
+	std::cout << "[inputs] lta=" << lta_path << std::endl;
+	std::cout << "[inputs] ofile=" << ofile << std::endl;
 	std::cout << "[inputs] scan=" << cal_scan_number << std::endl;
 
 	/***************************************/
@@ -103,7 +104,8 @@ int main(int argc, char *argv[]) {
 	/* maybe directly read complex<float>  */
   /* NOTICE:avgbldata contains self-terms*/
 	LTA::vf_type avgbldata ( 2 * nbaselines * nchannels, 0.0f );
-	lta_file.time_average  ( cal_scan_number, avgbldata );
+	LTA::vf_type stdbldata ( 2 * nbaselines * nchannels, 0.0f );
+	lta_file.time_average  ( cal_scan_number, avgbldata, stdbldata );
 
 	/***************************************/
 	/*      WRITE DIRECTLY TO FILE         */
@@ -112,7 +114,7 @@ int main(int argc, char *argv[]) {
 	constexpr std::array<char,2> bandmap{'r','l'};
 	std::ofstream of ( ofile );
 
-	of << "chan ant1 ant2 correlation complex" << std::endl;
+	of << "chan ant1 ant2 correlation complex std" << std::endl;
 	of << std::fixed << std::setprecision(3) << std::showpos;
 
 	for (int ichan = 0; ichan < nchannels; ichan++) {
@@ -136,8 +138,13 @@ int main(int argc, char *argv[]) {
 			const int _i      = ichan + nchannels * ib;
 			const std::complex<float> cc ( avgbldata[2*_i], avgbldata[2*_i + 1] );
 
+			const std::complex<float> ss ( stdbldata[2*_i], stdbldata[2*_i + 1] );
+
+			/* std.dev. of complex number is quadrature sum of the real and imaginary std.devs*/
+			const float ssttdd ( std::sqrt ( std::norm ( ss ) ) );
+
 			// write to file
-			of << ichan << " " << ant1 << " " << ant2 << " " << bandmap[band1] <<  bandmap[band2] << " " << cc << std::endl;
+			of << ichan << " " << ant1 << " " << ant2 << " " << bandmap[band1] <<  bandmap[band2] << " " << cc << " " << ssttdd << std::endl;
 
 		} // baseline
 	} // channel
