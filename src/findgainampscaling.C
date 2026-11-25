@@ -26,6 +26,9 @@ using complex_type = LBFGS::complex_type;
 //#define CHANDEBUG
 #include <iomanip>
 
+//#define OFILE
+// define this to write debug file
+
 
 double get_sqrt_median ( const std::vector<double>& vrr ) {
 	// copy
@@ -38,6 +41,19 @@ double get_sqrt_median ( const std::vector<double>& vrr ) {
 	const int nn ( rr.size () / 2 );
 
 	return std::sqrt(rr [ nn ]);
+}
+
+double get_median ( const std::vector<double>& vrr ) {
+	// copy
+	std::vector<double> rr ( vrr );
+
+	// sort
+	std::sort ( rr.begin(), rr.end() );
+
+	// take mid
+	const int nn ( rr.size () / 2 );
+
+	return rr [ nn ];
 }
 
 std::ostream& operator<< (std::ostream& os, const LBFGS::complex_type& g ) {
@@ -111,7 +127,9 @@ int main(int argc, char *argv[]) {
 
 	std::cout << "[inputs] lta="   << lta_path << std::endl;
 	std::cout << "[inputs] tag="   << tag  << std::endl;
+#ifdef OFILE
 	std::cout << "[inputs] outfile="   << ofile << std::endl;
+#endif
 	std::cout << "[inputs] scan="  << cal_scan_number << std::endl;
 
 	/***************************************/
@@ -170,10 +188,13 @@ int main(int argc, char *argv[]) {
 	LBFGS::vr_type      ratio_ll ( nchannels );
 
 	constexpr std::array<char,2> bandmap{'r','l'};
+
+#ifdef OFILE
 	std::ofstream of ( ofile );
 
 	of << "chan ant1 ant2 correlation unapplied applied" << std::endl;
 	of << std::fixed << std::setprecision(3) << std::showpos;
+#endif
 	
 #ifdef CHANDEBUG
 	/* channel 458 has high loss.*/
@@ -183,10 +204,15 @@ int main(int argc, char *argv[]) {
 	for (int ichan = 0; ichan < nchannels; ichan++) {
 #endif
 
-		LBFGS::real_type   rr_unapplied (0.0);
-		LBFGS::real_type   ll_unapplied (0.0);
-		LBFGS::real_type   rr_applied (0.0);
-		LBFGS::real_type   ll_applied (0.0);
+		//LBFGS::real_type   rr_unapplied (0.0);
+		//LBFGS::real_type   ll_unapplied (0.0);
+		//LBFGS::real_type   rr_applied (0.0);
+		//LBFGS::real_type   ll_applied (0.0);
+
+		LBFGS::vr_type     rr_unapplied;
+		LBFGS::vr_type     ll_unapplied;
+		LBFGS::vr_type     rr_applied;
+		LBFGS::vr_type     ll_applied;
 
 		/* initialize data */
 		for ( int ii = 0; ii < npolarbaselines; ii++ ) {
@@ -240,8 +266,10 @@ int main(int argc, char *argv[]) {
 					_iata  =  _data / g1ll / std::conj(g2ll) ;
 			}
 
+#ifdef OFILE
 			// write to file
 			of << ichan << " " << ant1[0] << ant1[1] << ant1[2] << " " << ant2[0] << ant2[1] << ant2[2] << " " << bandmap[band1] <<  bandmap[band2] << " " << _data << " " << _iata << std::endl;
+#endif
 
 			// if nan
 			// just skip
@@ -252,36 +280,61 @@ int main(int argc, char *argv[]) {
 			// if self term
 			if ( ant1 == ant2 ) {
 				if ( pb2corr == 0 ) {
-					rr_unapplied += _data.real();
+					//rr_unapplied += _data.real();
+					//rr_unapplied[ib] = _data.real();
+					rr_unapplied.push_back ( _data.real() );
 
-					rr_applied   += _iata.real();
+					//rr_applied   += _iata.real();
+					//rr_applied[ib]   = _iata.real();
+					rr_applied.push_back ( _iata.real() );
 				} // rr
 				else if ( pb2corr == 3 ) {
-					ll_unapplied += _data.real();
+					//ll_unapplied += _data.real();
+					//ll_unapplied[ib] = _data.real();
+					ll_unapplied.push_back ( _data.real() );
 
-					ll_applied   += _iata.real();
+					//ll_applied   += _iata.real();
+					//ll_applied[ib]   = _iata.real();
+					ll_applied.push_back ( _iata.real() );
 				} // ll
 			} // self 
+#if 0
+			/*
+			 * We are ignoreing the ``PC'' beam contribution. It would be less than the self contributions anyway.
+			*/
 			else {
 				if ( pb2corr == 0 ) {
-					rr_unapplied += 2.0 * _data.real();
+					//rr_unapplied += 2.0 * _data.real();
+					rr_unapplied[ib] = 2.0 * _data.real();
 
-					rr_applied   += 2.0 * _iata.real();
+					//rr_applied   += 2.0 * _iata.real();
+					rr_applied[ib]   = 2.0 * _iata.real();
 				} // rr
 				else if ( pb2corr == 3 ) {
-					ll_unapplied += 2.0 * _data.real();
+					//ll_unapplied += 2.0 * _data.real();
+					ll_unapplied[ib] = 2.0 * _data.real();
 
-					ll_applied   += 2.0 * _iata.real();
+					//ll_applied   += 2.0 * _iata.real();
+					ll_applied[ib]   = 2.0 * _iata.real();
 				} // ll
 			} // nonself baseline
+#endif
 
 		} /* polarbaselines */
 
-		frr_un[ichan] = rr_unapplied;
-		fll_un[ichan] = ll_unapplied;
+		const double median_rr_unapplied ( get_median ( rr_unapplied ) );
+		const double median_ll_unapplied ( get_median ( ll_unapplied ) );
+		const double median_rr_applied ( get_median ( rr_applied ) );
+		const double median_ll_applied ( get_median ( ll_applied ) );
 
-		frr_ap[ichan] = rr_applied;
-		fll_ap[ichan] = ll_applied;
+		frr_un[ichan] = median_rr_unapplied;
+		fll_un[ichan] = median_ll_unapplied;
+
+		frr_ap[ichan] = median_rr_applied;
+		fll_ap[ichan] = median_ll_applied;
+
+		//std::cout << median_rr_unapplied << " " << median_rr_applied << std::endl;
+		//std::cout << median_ll_unapplied << " " << median_ll_applied << std::endl;
 
 		// we should not get any nan here then
 		//if ( std::isnan ( rr_applied ) ) rr_applied = rr_unapplied;
@@ -290,8 +343,8 @@ int main(int argc, char *argv[]) {
 		//std::cout << " rr unapplied=" << rr_unapplied << " applied=" << rr_applied << std::endl;
 		//std::cout << " ll unapplied=" << ll_unapplied << " applied=" << ll_applied << std::endl;
 
-		ratio_rr[ichan] = rr_unapplied/rr_applied;
-		ratio_ll[ichan] = ll_unapplied/ll_applied;
+		ratio_rr[ichan] = median_rr_unapplied/median_rr_applied;
+		ratio_ll[ichan] = median_ll_unapplied/median_ll_applied;
 
 	} // channel
 	
