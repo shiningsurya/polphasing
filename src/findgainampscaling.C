@@ -352,7 +352,7 @@ int main(int argc, char *argv[]) {
 	const LBFGS::real_type scale_rr ( get_sqrt_median ( ratio_rr ) );
 	const LBFGS::real_type scale_ll ( get_sqrt_median ( ratio_ll ) );
 
-	std::cout << std::scientific << " scaling rr=" << scale_rr << " ll=" << scale_ll << std::endl;
+	std::cout << std::scientific << " scaling rr " << scale_rr << " ll " << scale_ll << std::endl;
 
 	return 0;
 }
