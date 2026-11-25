@@ -1,0 +1,226 @@
+/*
+ * Crosshand phase gains in `_xp.gains`
+ * from noise diode ON - OFF
+*/
+
+#include<iostream>
+
+#include <unistd.h>
+
+#include <fstream>
+#include <complex>
+
+using complex_type  = std::complex<float>;
+
+#include "lta_file.hpp"
+#include "gaintable.hpp"
+#include "selftable.hpp"
+
+#ifdef CUSTOM
+#include "custom_file.hpp"
+#endif
+
+void print_help () {
+	std::cout << "xpfromnoise" << std::endl;
+	std::cout << "  Measure crosshandphase gains from noise diode ON and OFF" << std::endl;
+	std::cout << std::endl;
+	std::cout << " xpfromnoise [ARGUMENTS] LTA_FILE" << std::endl;
+	std::cout << "    -h Print help" << std::endl;
+	std::cout << "    -a <scan> scan number of noise diode ON" << std::endl;
+	std::cout << "    -k <scan> scan number of noise diode OFF" << std::endl;
+	std::cout << "    -o <ofile> output file to save tables" << std::endl;
+	std::cout << std::endl;
+}
+
+
+int main(int argc, char *argv[]) {
+
+	/* hello getopt, my old friend */
+	int opt;
+	int on_scan_number;
+	int of_scan_number;
+	std::string otag;
+	std::string lta_path;
+
+	if ( argc < 2 ) {
+		print_help ();
+		exit (EXIT_SUCCESS);
+	}
+
+	while ( (opt = getopt ( argc, argv, "ha:k:o:" )) != -1 ) {
+		switch (opt) {
+			case 'h':
+				print_help ();
+				exit (EXIT_SUCCESS);
+				break;
+			case 'a':
+				on_scan_number = atoi ( optarg );
+				break;
+			case 'k':
+				of_scan_number = atoi ( optarg );
+				break;
+			case 'o':
+				otag = optarg;
+				break;
+		} // switch
+	} // getopt
+	if ( optind >= argc ) {
+		print_help ();
+		exit (EXIT_SUCCESS);
+	}
+	/* lta file*/
+	lta_path  = argv[optind];
+	optind++;
+
+	std::cout << "[inputs] lta=" << lta_path << std::endl;
+	std::cout << "[inputs] tag=" << otag << std::endl;
+	std::cout << "[inputs] on  scan=" << on_scan_number << std::endl;
+	std::cout << "[inputs] off scan=" << of_scan_number << std::endl;
+
+	const std::string save_file_orr  = otag + std::string("_rr.self");
+	const std::string save_file_orl  = otag + std::string("_rl.self");
+	const std::string save_file_oll  = otag + std::string("_ll.self");
+	const std::string save_file_xp   = otag + std::string("_xp.gains");
+
+	/***************************************/
+	/*      READ LTA FILE                  */
+	/***************************************/
+#ifdef CUSTOM
+	custom_file lta_file;
+#else
+	LTA lta_file ( lta_path );
+#endif
+
+	int nbaselines   = lta_file.nbaselines;
+	int nchannels    = lta_file.nchannels;
+	float fbw        = lta_file.fbw;
+	float fedge      = lta_file.fedge;
+
+	/***************************************/
+	/*      AVERAGE LTA SCAN               */
+	/***************************************/
+	/* maybe directly read complex<float>  */
+  /* NOTICE:avgbldata contains self-terms*/
+	LTA::vf_type onbldata ( 2 * nbaselines * nchannels, 0.0f );
+	LTA::vf_type ofbldata ( 2 * nbaselines * nchannels, 0.0f );
+
+	lta_file.time_average  ( on_scan_number, onbldata );
+	lta_file.time_average  ( of_scan_number, ofbldata );
+
+	/***************************************/
+	/*        SOLVER PREPARE               */
+	/***************************************/
+
+	/* Following is for mapping */
+	/* (1) Mapping antenna to index  -- ant2idx */
+
+	/**/
+	int rant    = 0;
+	std::map<LTA::antname_t,int>  ant2idx;
+	/* only self_baseline index */
+	std::vector<int>     self_baselines;
+
+	/*
+	 * This loop only computes ant2idx
+	 * and collects self baselines 
+	 */
+	for (int ib = 0; ib < nbaselines; ib++) {
+
+		/* get baseline object */
+		const baseline_t&  _bl = lta_file.baselines [ ib ];
+
+		/* building ant2idx */
+		const auto& ant1  = _bl.ant1;
+		const auto& band1 = _bl.band1;
+		if ( ant2idx.find ( ant1 ) == ant2idx.end() ) {
+			ant2idx.emplace ( ant1, rant );
+			rant++;
+		}
+		const auto& ant2  = _bl.ant2;
+		const auto& band2 = _bl.band2;
+		if ( ant2idx.find ( ant2 ) == ant2idx.end() ) {
+			ant2idx.emplace ( ant2, rant );
+			rant++;
+		}
+
+		/* save self baselines */
+		if ( ant1 == ant2 ) self_baselines.push_back ( ib );
+
+	} /* polar baselines */
+
+	const int nantennas   (ant2idx.size()); 
+
+	/***************************************/
+	/*      PREPARE TABLES                 */
+	/***************************************/
+	/* o{rr,ll,rl} are ON-OFF reals */
+	selftable::selftable_t    orr      = selftable::prepare_selftables ( nchannels );
+	selftable::selftable_t    oll      = selftable::prepare_selftables ( nchannels );
+	gaintable::gaintable_t    orl      = gaintable::prepare_gaintables ( nchannels );
+	gaintable::gaintable_t    gains_xp = gaintable::prepare_gaintables ( nchannels, gaintable::gain_type(1.0, 0.0) );
+	/* need to default 1.0 */
+
+	/***************************************/
+	/*      MEASURING CROSSHAND PHASES     */
+	/***************************************/
+	for (int ichan = 0; ichan < nchannels; ichan++) {
+
+		// iterate over self baselines
+		for (const int& iself : self_baselines) {
+
+			/* index in (baseline, channel) complex<float> */
+			const int _i     = ichan + nchannels * iself;
+
+			/* get baseline object */
+			const baseline_t&  _bl = lta_file.baselines [ iself ];
+
+			/* get antennas */
+			const auto& ant1  = _bl.ant1;
+			const auto& ant2  = _bl.ant2;
+
+			/* get bands */
+			const auto& band1 = _bl.band1;
+			const auto& band2 = _bl.band2;
+
+			/* ID correlation */
+			const int pb2corr = band1*2 + band2;
+
+			/* index_b1 b2 */
+			const auto& iant1 = ant2idx.at(ant1);
+			const auto& iant2 = ant2idx.at(ant2);
+
+			const complex_type on ( onbldata[2*_i], onbldata[2*_i + 1] );
+			const complex_type of ( ofbldata[2*_i], ofbldata[2*_i + 1] );
+
+			/* on - off */
+			const complex_type oo ( on - of );
+
+			/* logic based on correlation product */
+			/* self-correlations rr, ll are real */
+			if ( pb2corr == 0 ) {
+				orr[ant1][ichan] = oo.real();
+			} // rr
+			else if ( pb2corr == 1 ) {
+				orl[ant1][ichan]       = oo;
+				gains_xp[ant1][ichan]  = std::polar ( 1.0f, std::arg ( oo ) );
+			} // rl
+			else if ( pb2corr == 3 ) {
+				oll[ant1][ichan] = oo.real();
+			} // ll
+
+		} // self baselines
+			
+	} // channel
+		
+	/***************************************/
+	/*        WRITE TABLES                 */
+	/***************************************/
+
+	gaintable::write_complex_solutions ( gains_xp, save_file_xp );
+	gaintable::write_complex_solutions ( orl, save_file_orl );
+
+	selftable::write_selftables ( orr, save_file_orr );
+	selftable::write_selftables ( oll, save_file_oll );
+
+	return 0;
+}

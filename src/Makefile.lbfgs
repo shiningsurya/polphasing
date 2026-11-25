@@ -16,6 +16,9 @@ diagpolphaselbfgsleakage: diagpolphaselbfgsleakage.C $(LBFGSSOLVER)
 measurecrosshandphase: 
 	g++ -O2 -o $@ -g -std=c++11 -DLBFGS_FLOAT=64 -DLBFGS_IEEE_FLOAT=1 -DTIMING  measurecrosshandphase.C $(LTA) $(MISC) 
 
+xpfromnoise: xpfromnoise.C
+	g++ -O0 -o $@ -g -std=c++11 xpfromnoise.C $(LTA) gaintable.C selftable.C
+
 findgainampscaling: 
 	g++ -O2 -o $@ -g -std=c++11 -DLBFGS_FLOAT=64 -DLBFGS_IEEE_FLOAT=1 -DTIMING  findgainampscaling.C gaintable.C $(LTA) 
 
