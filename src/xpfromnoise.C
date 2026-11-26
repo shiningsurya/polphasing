@@ -220,10 +220,12 @@ int main(int argc, char *argv[]) {
 			} // rr
 			else if ( pb2corr == 1 ) {
 				orl[ant1][ichan]       = oo;
-				gains_xp[ant1][ichan]  = std::polar ( 1.0f, std::arg ( oo ) );
 
 				const float snr ( std::sqrt (std::norm(oo) / std ) );
 				tmask[ant1][ichan]     = snr / SNR_THRESHOLD;
+
+				if ( snr >= SNR_THRESHOLD )
+					gains_xp[ant1][ichan]  = std::polar ( 1.0f, std::arg ( oo ) );
 /*
  * tmask is integer mask. 
  * zero of mask means either the data wasn't even seen in the data or
