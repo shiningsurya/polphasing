@@ -15,6 +15,7 @@ using complex_type  = std::complex<float>;
 #include "lta_file.hpp"
 #include "gaintable.hpp"
 #include "selftable.hpp"
+#include "masktable.hpp"
 
 #ifdef CUSTOM
 #include "custom_file.hpp"
@@ -29,6 +30,7 @@ void print_help () {
 	std::cout << "    -a <scan> scan number of noise diode ON" << std::endl;
 	std::cout << "    -k <scan> scan number of noise diode OFF" << std::endl;
 	std::cout << "    -o <ofile> output file to save tables" << std::endl;
+	std::cout << "    -T <snr> SNR of magnitude of RL to not flag (default=1)" << std::endl;
 	std::cout << std::endl;
 }
 
@@ -42,16 +44,21 @@ int main(int argc, char *argv[]) {
 	std::string otag;
 	std::string lta_path;
 
+	float SNR_THRESHOLD ( 1.0 );
+
 	if ( argc < 2 ) {
 		print_help ();
 		exit (EXIT_SUCCESS);
 	}
 
-	while ( (opt = getopt ( argc, argv, "ha:k:o:" )) != -1 ) {
+	while ( (opt = getopt ( argc, argv, "ha:k:o:T:" )) != -1 ) {
 		switch (opt) {
 			case 'h':
 				print_help ();
 				exit (EXIT_SUCCESS);
+				break;
+			case 'T':
+				SNR_THRESHOLD = atof ( optarg );
 				break;
 			case 'a':
 				on_scan_number = atoi ( optarg );
@@ -80,6 +87,7 @@ int main(int argc, char *argv[]) {
 	const std::string save_file_orr  = otag + std::string("_rr.self");
 	const std::string save_file_orl  = otag + std::string("_rl.self");
 	const std::string save_file_oll  = otag + std::string("_ll.self");
+	const std::string save_file_mask = otag + std::string(".mask");
 	const std::string save_file_xp   = otag + std::string("_xp.gains");
 
 	/***************************************/
@@ -104,8 +112,11 @@ int main(int argc, char *argv[]) {
 	LTA::vf_type onbldata ( 2 * nbaselines * nchannels, 0.0f );
 	LTA::vf_type ofbldata ( 2 * nbaselines * nchannels, 0.0f );
 
-	lta_file.time_average  ( on_scan_number, onbldata );
-	lta_file.time_average  ( of_scan_number, ofbldata );
+	LTA::vf_type sdondata ( 2 * nbaselines * nchannels, 0.0f );
+	LTA::vf_type sdofdata ( 2 * nbaselines * nchannels, 0.0f );
+
+	lta_file.time_average  ( on_scan_number, onbldata, sdondata );
+	lta_file.time_average  ( of_scan_number, ofbldata, sdofdata );
 
 	/***************************************/
 	/*        SOLVER PREPARE               */
@@ -160,6 +171,8 @@ int main(int argc, char *argv[]) {
 	gaintable::gaintable_t    gains_xp = gaintable::prepare_gaintables ( nchannels, gaintable::gain_type(1.0, 0.0) );
 	/* need to default 1.0 */
 
+	masktable::masktable_t    tmask    = masktable::prepare_masktables ( nchannels );
+
 	/***************************************/
 	/*      MEASURING CROSSHAND PHASES     */
 	/***************************************/
@@ -192,6 +205,11 @@ int main(int argc, char *argv[]) {
 			const complex_type on ( onbldata[2*_i], onbldata[2*_i + 1] );
 			const complex_type of ( ofbldata[2*_i], ofbldata[2*_i + 1] );
 
+			const float std ( 
+					sdondata[2*_i]*sdondata[2*_i] + sdondata[2*_i + 1]*sdondata[2*_i + 1] +
+					sdofdata[2*_i]*sdofdata[2*_i] + sdofdata[2*_i + 1]*sdofdata[2*_i + 1] 
+			);
+
 			/* on - off */
 			const complex_type oo ( on - of );
 
@@ -203,6 +221,15 @@ int main(int argc, char *argv[]) {
 			else if ( pb2corr == 1 ) {
 				orl[ant1][ichan]       = oo;
 				gains_xp[ant1][ichan]  = std::polar ( 1.0f, std::arg ( oo ) );
+
+				const float snr ( std::sqrt (std::norm(oo) / std ) );
+				tmask[ant1][ichan]     = snr / SNR_THRESHOLD;
+/*
+ * tmask is integer mask. 
+ * zero of mask means either the data wasn't even seen in the data or
+ * its snr was less than the :SNR_THRESHOLD:
+ * The integer represents the S/N in integer
+*/
 			} // rl
 			else if ( pb2corr == 3 ) {
 				oll[ant1][ichan] = oo.real();
@@ -221,6 +248,8 @@ int main(int argc, char *argv[]) {
 
 	selftable::write_selftables ( orr, save_file_orr );
 	selftable::write_selftables ( oll, save_file_oll );
+
+	masktable::write_masktables ( tmask, save_file_mask );
 
 	return 0;
 }
