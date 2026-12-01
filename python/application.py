@@ -20,6 +20,7 @@ def get_args():
     add ('-g','--gwb', help='soldf, made with :make_solutions_df: with -g,--gwb', dest='gwb')
     add ('-f','--fullpolphase', help='Tag of full polphase', dest='fullpolphase')
     add ('-s','--soldf', help='Solutions df :make_solutions_df: or :normalizer:', dest='soldf')
+    add ('-m','--model', help='Model file', dest='model')
     add ('-u','--use-full', help='Use full jones inversion, otherwise only use diagonal terms', action='store_true', dest='use_full')
     return agp.parse_args()
 
@@ -60,6 +61,25 @@ if __name__ == "__main__":
         lrgains = sf.gains.loc[:,'lr']
         llgains = sf.gains.loc[:,'ll']
 
+        prgains = None
+        plgains = None
+        par_given = True
+        try:
+            prgains = sf.gains.loc[:,'pr']
+            plgains = sf.gains.loc[:,'pl']
+        except:
+            prgains = None
+            plgains = None
+            par_given = False
+
+    Is   = 1.0
+    Q    = 0.0
+    U    = 0.0
+    if args.model:
+        mf     = pd.read_csv ( args.model, sep='\\s+' )
+        Is     = mf['stokes_i']
+        Q      = mf['stokes_q']
+        U      = mf['stokes_u']
 
     df   = pd.read_pickle(DF)
 
@@ -106,6 +126,18 @@ if __name__ == "__main__":
                 ## gains
                 gprr, gprl, gplr, gpll  = rrgains[ant1], rlgains[ant1], lrgains[ant1], llgains[ant1]
                 gqrr, gqrl, gqlr, gqll  = rrgains[ant2], rlgains[ant2], lrgains[ant2], llgains[ant2]
+
+                if par_given:
+                    gprr = gprr * prgains[ant1]
+                    gprl = gprl * prgains[ant1]
+                    gplr = gplr * plgains[ant1]
+                    gpll = gpll * plgains[ant1]
+
+                    gqrr = gqrr * prgains[ant2]
+                    gqrl = gqrl * prgains[ant2]
+                    gqlr = gqlr * plgains[ant2]
+                    gqll = gqll * plgains[ant2]
+
 
                 ## data
                 dpqrr = np.array ( igf.complex.loc[ant1, ant2, 'rr'] )
@@ -158,7 +190,7 @@ if __name__ == "__main__":
                 - dpqlr*gprl*conj(gqll)/(gpll*gprr*conj(gqll)*conj(gqrr) - gpll*gprr*conj(gqlr)*conj(gqrl) - gplr*gprl*conj(gqll)*conj(gqrr) + gplr*gprl*conj(gqlr)*conj(gqrl)) \
                 - dpqrl*gpll*conj(gqrl)/(gpll*gprr*conj(gqll)*conj(gqrr) - gpll*gprr*conj(gqlr)*conj(gqrl) - gplr*gprl*conj(gqll)*conj(gqrr) + gplr*gprl*conj(gqlr)*conj(gqrl)) \
                 + dpqrr*gpll*conj(gqll)/(gpll*gprr*conj(gqll)*conj(gqrr) - gpll*gprr*conj(gqlr)*conj(gqrl) - gplr*gprl*conj(gqll)*conj(gqrr) + gplr*gprl*conj(gqlr)*conj(gqrl))
-                model     = gprl*conj(gqrl) + gprr*conj(gqrr)
+                model     = Is*gprl*conj(gqrl) + Is*gprr*conj(gqrr) + Q*gprl*conj(gqrr) + Q*gprr*conj(gqrl) - 1j*U*gprl*conj(gqrr) + 1j*U*gprr*conj(gqrl)
                 gg['ant1'].append ( ant1 )
                 gg['ant2'].append ( ant2 )
                 gg['correlation'].append ( "rr" )
@@ -166,7 +198,7 @@ if __name__ == "__main__":
                 gg['applied'].append ( applied )
                 gg['model'].append ( model )
                 gg['error_fit'].append ( np.abs(unapplied - model)**2 )
-                gg['error_cal'].append ( np.abs(applied - 1.0)**2 )
+                gg['error_cal'].append ( np.abs(applied - Is)**2 )
 
                 unapplied  = dpqrl
                 # applied    = AA[0,1]
@@ -174,7 +206,7 @@ if __name__ == "__main__":
                         + dpqlr*gprl*conj(gqlr)/(gpll*gprr*conj(gqll)*conj(gqrr) - gpll*gprr*conj(gqlr)*conj(gqrl) - gplr*gprl*conj(gqll)*conj(gqrr) + gplr*gprl*conj(gqlr)*conj(gqrl)) \
                         + dpqrl*gpll*conj(gqrr)/(gpll*gprr*conj(gqll)*conj(gqrr) - gpll*gprr*conj(gqlr)*conj(gqrl) - gplr*gprl*conj(gqll)*conj(gqrr) + gplr*gprl*conj(gqlr)*conj(gqrl)) \
                         - dpqrr*gpll*conj(gqlr)/(gpll*gprr*conj(gqll)*conj(gqrr) - gpll*gprr*conj(gqlr)*conj(gqrl) - gplr*gprl*conj(gqll)*conj(gqrr) + gplr*gprl*conj(gqlr)*conj(gqrl))
-                model      = gprl*conj(gqll) + gprr*conj(gqlr)
+                model      = Is*gprl*conj(gqll) + Is*gprr*conj(gqlr) + Q*gprl*conj(gqlr) + Q*gprr*conj(gqll) - 1j*U*gprl*conj(gqlr) + 1j*U*gprr*conj(gqll)
                 residual  = applied 
                 gg['ant1'].append ( ant1 )
                 gg['ant2'].append ( ant2 )
@@ -183,7 +215,7 @@ if __name__ == "__main__":
                 gg['applied'].append ( applied )
                 gg['model'].append ( model )
                 gg['error_fit'].append ( np.abs(unapplied - model)**2 )
-                gg['error_cal'].append ( np.abs(applied)**2 )
+                gg['error_cal'].append ( np.abs(applied - Q - 1.0j*U)**2 )
 
                 unapplied  = dpqlr
                 # applied    = AA[1,0]
@@ -191,7 +223,7 @@ if __name__ == "__main__":
                         + dpqlr*gprr*conj(gqll)/(gpll*gprr*conj(gqll)*conj(gqrr) - gpll*gprr*conj(gqlr)*conj(gqrl) - gplr*gprl*conj(gqll)*conj(gqrr) + gplr*gprl*conj(gqlr)*conj(gqrl)) \
                         + dpqrl*gplr*conj(gqrl)/(gpll*gprr*conj(gqll)*conj(gqrr) - gpll*gprr*conj(gqlr)*conj(gqrl) - gplr*gprl*conj(gqll)*conj(gqrr) + gplr*gprl*conj(gqlr)*conj(gqrl)) \
                         - dpqrr*gplr*conj(gqll)/(gpll*gprr*conj(gqll)*conj(gqrr) - gpll*gprr*conj(gqlr)*conj(gqrl) - gplr*gprl*conj(gqll)*conj(gqrr) + gplr*gprl*conj(gqlr)*conj(gqrl))
-                model      = gpll*conj(gqrl) + gplr*conj(gqrr)
+                model      = Is*gpll*conj(gqrl) + Is*gplr*conj(gqrr) + Q*gpll*conj(gqrr) + Q*gplr*conj(gqrl) - 1j*U*gpll*conj(gqrr) + 1j*U*gplr*conj(gqrl)
                 residual  = applied 
                 gg['ant1'].append ( ant1 )
                 gg['ant2'].append ( ant2 )
@@ -200,7 +232,7 @@ if __name__ == "__main__":
                 gg['applied'].append ( applied )
                 gg['model'].append ( model )
                 gg['error_fit'].append ( np.abs(unapplied - model)**2 )
-                gg['error_cal'].append ( np.abs(applied)**2 )
+                gg['error_cal'].append ( np.abs(applied - Q + 1.0j*U)**2 )
 
                 unapplied  = dpqll
                 # applied    = AA[1,1]
@@ -208,7 +240,7 @@ if __name__ == "__main__":
                         - dpqlr*gprr*conj(gqlr)/(gpll*gprr*conj(gqll)*conj(gqrr) - gpll*gprr*conj(gqlr)*conj(gqrl) - gplr*gprl*conj(gqll)*conj(gqrr) + gplr*gprl*conj(gqlr)*conj(gqrl)) \
                         - dpqrl*gplr*conj(gqrr)/(gpll*gprr*conj(gqll)*conj(gqrr) - gpll*gprr*conj(gqlr)*conj(gqrl) - gplr*gprl*conj(gqll)*conj(gqrr) + gplr*gprl*conj(gqlr)*conj(gqrl)) \
                         + dpqrr*gplr*conj(gqlr)/(gpll*gprr*conj(gqll)*conj(gqrr) - gpll*gprr*conj(gqlr)*conj(gqrl) - gplr*gprl*conj(gqll)*conj(gqrr) + gplr*gprl*conj(gqlr)*conj(gqrl))
-                model      = gpll*conj(gqll) + gplr*conj(gqlr)
+                model      = Is*gpll*conj(gqll) + Is*gplr*conj(gqlr) + Q*gpll*conj(gqlr) + Q*gplr*conj(gqll) - 1j*U*gpll*conj(gqlr) + 1j*U*gplr*conj(gqll)
                 residual  = applied  - 1.0
                 gg['ant1'].append ( ant1 )
                 gg['ant2'].append ( ant2 )
@@ -217,7 +249,7 @@ if __name__ == "__main__":
                 gg['applied'].append ( applied )
                 gg['model'].append ( model )
                 gg['error_fit'].append ( np.abs(unapplied - model)**2 )
-                gg['error_cal'].append ( np.abs(applied - 1.0)**2 )
+                gg['error_cal'].append ( np.abs(applied - Is)**2 )
 
         else:
             print ("performing only diagonal inversion with fullpolphase solutions ... ")
