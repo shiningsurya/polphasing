@@ -1,53 +1,233 @@
 -----MODELFORWARDPASS----
 RR
-gprr*lprl*mll*cgqrr*clqrl + gprr*lprl*mlr*cgqrr + gprr*mrl*cgqrr*clqrl + gprr*mrr*cgqrr
+gpr*lprl*mll*cgqr*clqrl + gpr*lprl*mlr*exp(-I*phiq)*cgqr + gpr*mrl*exp(I*phip)*cgqr*clqrl + gpr*mrr*exp(I*phip)*exp(-I*phiq)*cgqr
 RL
-gprr*lprl*mll*cgqll + gprr*lprl*mlr*cgqll*clqlr + gprr*mrl*cgqll + gprr*mrr*cgqll*clqlr
+gpr*lprl*mll*cgql + gpr*lprl*mlr*exp(-I*phiq)*cgql*clqlr + gpr*mrl*exp(I*phip)*cgql + gpr*mrr*exp(I*phip)*exp(-I*phiq)*cgql*clqlr
 LR
-gpll*lplr*mrl*cgqrr*clqrl + gpll*lplr*mrr*cgqrr + gpll*mll*cgqrr*clqrl + gpll*mlr*cgqrr
+gpl*lplr*mrl*exp(I*phip)*cgqr*clqrl + gpl*lplr*mrr*exp(I*phip)*exp(-I*phiq)*cgqr + gpl*mll*cgqr*clqrl + gpl*mlr*exp(-I*phiq)*cgqr
 LL
-gpll*lplr*mrl*cgqll + gpll*lplr*mrr*cgqll*clqlr + gpll*mll*cgqll + gpll*mlr*cgqll*clqlr
+gpl*lplr*mrl*exp(I*phip)*cgql + gpl*lplr*mrr*exp(I*phip)*exp(-I*phiq)*cgql*clqlr + gpl*mll*cgql + gpl*mlr*exp(-I*phiq)*cgql*clqlr
 -----MODELFORWARDPASS----
-######################################
-need to edit norm(g[p,q][rr,ll]) terms
-######################################
 
----------- GPRR   ------------
+---------- G[P,Q]RR, G[P,Q]LL, X[P,Q] ------------
 
-const complex_type Dgprr_dpqrr_gqrr = -lqrl*clprl*cmll - lqrl*cmrl - clprl*cmlr - cmrr ; 
-Dgprr_dpqrr_gqrr*gqrr 
-const complex_type Dgprr_dpqrl_gqll = -lqlr*clprl*cmlr - lqlr*cmrr - clprl*cmll - cmrl ; 
-Dgprr_dpqrl_gqll*gqll 
-const complex_type Dgprr_gprr_gqll*cgqll = lprl*lqlr*mll*clprl*cmlr + lprl*lqlr*mll*cmrr + lprl*lqlr*mlr*clprl*clqlr*cmlr + lprl*lqlr*mlr*clqlr*cmrr + lprl*mll*clprl*cmll + lprl*mll*cmrl + lprl*mlr*clprl*clqlr*cmll + lprl*mlr*clqlr*cmrl + lqlr*mrl*clprl*cmlr + lqlr*mrl*cmrr + lqlr*mrr*clprl*clqlr*cmlr + lqlr*mrr*clqlr*cmrr + mrl*clprl*cmll + mrl*cmrl + mrr*clprl*clqlr*cmll + mrr*clqlr*cmrl ; 
-const complex_type Dgprr_gprr_gqrr*cgqrr = lprl*lqrl*mll*clprl*clqrl*cmll + lprl*lqrl*mll*clqrl*cmrl + lprl*lqrl*mlr*clprl*cmll + lprl*lqrl*mlr*cmrl + lprl*mll*clprl*clqrl*cmlr + lprl*mll*clqrl*cmrr + lprl*mlr*clprl*cmlr + lprl*mlr*cmrr + lqrl*mrl*clprl*clqrl*cmll + lqrl*mrl*clqrl*cmrl + lqrl*mrr*clprl*cmll + lqrl*mrr*cmrl + mrl*clprl*clqrl*cmlr + mrl*clqrl*cmrr + mrr*clprl*cmlr + mrr*cmrr ; 
-Dgprr_gprr_gqll*cgqll*gqll*cgqll Dgprr_gprr_gqrr*cgqrr*gqrr*cgqrr 
+##### DEFS #####
+const complex_type x0 ( cgql ) ;
+const complex_type x1 ( mll*x0 ) ;
+const complex_type x2 ( cgpr ) ;
+const complex_type x3 ( gql*x2 ) ;
+const complex_type x4 ( cmrl ) ;
+const complex_type x5 ( mrl*x0 ) ;
+const complex_type x6 ( x4*x5 ) ;
+const complex_type x7 ( cmrr ) ;
+const complex_type x8 ( x2*x7 ) ;
+const complex_type x9 ( cgqr ) ;
+const complex_type x10 ( mrr*x9 ) ;
+const complex_type x11 ( gqr*x10 ) ;
+const complex_type x12 ( clqrl ) ;
+const complex_type x13 ( mll*x12 ) ;
+const complex_type x14 ( I*phip ) ;
+const complex_type x15 ( exp(x14) ) ;
+const complex_type x16 ( x15*x5 ) ;
+const complex_type x17 ( cmll ) ;
+const complex_type x18 ( clprl ) ;
+const complex_type x19 ( x17*x18 ) ;
+const complex_type x20 ( x19*x3 ) ;
+const complex_type x21 ( lprl*x1 ) ;
+const complex_type x22 ( clqlr ) ;
+const complex_type x23 ( x0*x22 ) ;
+const complex_type x24 ( mrr*x23 ) ;
+const complex_type x25 ( lqlr*x3 ) ;
+const complex_type x26 ( x25*x7 ) ;
+const complex_type x27 ( mlr*x9 ) ;
+const complex_type x28 ( gqr*x27 ) ;
+const complex_type x29 ( lprl*x28 ) ;
+const complex_type x30 ( cmlr ) ;
+const complex_type x31 ( x18*x30 ) ;
+const complex_type x32 ( x2*x31 ) ;
+const complex_type x33 ( lqrl*x2 ) ;
+const complex_type x34 ( mrl*x12 ) ;
+const complex_type x35 ( x34*x9 ) ;
+const complex_type x36 ( gqr*x35 ) ;
+const complex_type x37 ( x36*x4 ) ;
+const complex_type x38 ( I*phiq ) ;
+const complex_type x39 ( exp(-x38) ) ;
+const complex_type x40 ( mlr*x39 ) ;
+const complex_type x41 ( x15*x34 ) ;
+const complex_type x42 ( exp(x38) ) ;
+const complex_type x43 ( x42*x7 ) ;
+const complex_type x44 ( x43*x5 ) ;
+const complex_type x45 ( x23*x40 ) ;
+const complex_type x46 ( exp(-x14) ) ;
+const complex_type x47 ( x4*x46 ) ;
+const complex_type x48 ( x21*x47 ) ;
+const complex_type x49 ( x3*x48 ) ;
+const complex_type x50 ( x16*x20 ) ;
+const complex_type x51 ( x29*x46 ) ;
+const complex_type x52 ( x39*x4 ) ;
+const complex_type x53 ( x11*x33 ) ;
+const complex_type x54 ( x11*x15 ) ;
+const complex_type x55 ( mlr*x23 ) ;
+const complex_type x56 ( lprl*x55 ) ;
+const complex_type x57 ( x25*x31 ) ;
+const complex_type x58 ( x13*x9 ) ;
+const complex_type x59 ( gqr*x58 ) ;
+const complex_type x60 ( lprl*x33 ) ;
+const complex_type x61 ( x59*x60 ) ;
+const complex_type x62 ( x15*x39 ) ;
+const complex_type x63 ( x10*x62 ) ;
+const complex_type x64 ( x24*x52 ) ;
+const complex_type x65 ( x3*x64 ) ;
+const complex_type x66 ( x31*x42 ) ;
+const complex_type x67 ( x21*x25 ) ;
+const complex_type x68 ( mrr*x62 ) ;
+const complex_type x69 ( x23*x68 ) ;
+const complex_type x70 ( x26*x46*x56 ) ;
+const complex_type x71 ( x15*x24 ) ;
+const complex_type x72 ( x57*x71 ) ;
+const complex_type x73 ( x40*x9 ) ;
+const complex_type x74 ( gqr*x73 ) ;
+const complex_type x75 ( x60*x74 ) ;
+const complex_type x76 ( lprl*x59 ) ;
+const complex_type x77 ( x2*x66 ) ;
+const complex_type x78 ( x41*x9 ) ;
+const complex_type x79 ( gqr*x78 ) ;
+const complex_type x80 ( lprl*x45 ) ;
+const complex_type x81 ( x20*x80 ) ;
+const complex_type x82 ( x42*x46 ) ;
+const complex_type x83 ( x7*x82 ) ;
+const complex_type x84 ( x67*x83 ) ;
+const complex_type x85 ( x16*x66 ) ;
+const complex_type x86 ( x25*x85 ) ;
+const complex_type x87 ( x8*x82 ) ;
+const complex_type x88 ( x19*x62 ) ;
+const complex_type x89 ( x47*x80 ) ;
+const complex_type x90 ( x3*x89 ) ;
+const complex_type x91 ( x20*x69 ) ;
+const complex_type x92 ( cgpl ) ;
+const complex_type x93 ( x17*x92 ) ;
+const complex_type x94 ( x30*x92 ) ;
+const complex_type x95 ( gpl*x94 ) ;
+const complex_type x96 ( gpr*x8 ) ;
+const complex_type x97 ( x42*x94 ) ;
+const complex_type x98 ( lplr*x10 ) ;
+const complex_type x99 ( clplr ) ;
+const complex_type x100 ( x92*x99 ) ;
+const complex_type x101 ( x100*x7 ) ;
+const complex_type x102 ( gpl*x101 ) ;
+const complex_type x103 ( gpl*x93 ) ;
+const complex_type x104 ( lqrl*x103 ) ;
+const complex_type x105 ( gpr*x2 ) ;
+const complex_type x106 ( x105*x31 ) ;
+const complex_type x107 ( lprl*x106 ) ;
+const complex_type x108 ( lqrl*x105 ) ;
+const complex_type x109 ( x35*x4 ) ;
+const complex_type x110 ( x15*x95 ) ;
+const complex_type x111 ( x100*x47 ) ;
+const complex_type x112 ( x58*x97 ) ;
+const complex_type x113 ( x27*x46 ) ;
+const complex_type x114 ( lprl*x96 ) ;
+const complex_type x115 ( x108*x52 ) ;
+const complex_type x116 ( x42*x96 ) ;
+const complex_type x117 ( x106*x15 ) ;
+const complex_type x118 ( lplr*x100 ) ;
+const complex_type x119 ( gpl*lqrl ) ;
+const complex_type x120 ( lprl*x108 ) ;
+const complex_type x121 ( x120*x58 ) ;
+const complex_type x122 ( lplr*x104 ) ;
+const complex_type x123 ( x100*x83 ) ;
+const complex_type x124 ( x118*x43 ) ;
+const complex_type x125 ( x121*x47 ) ;
+const complex_type x126 ( x120*x73 ) ;
+const complex_type x127 ( x126*x19 ) ;
+const complex_type x128 ( x105*x66 ) ;
+const complex_type x129 ( x108*x19 ) ;
+const complex_type x130 ( x129*x78 ) ;
+const complex_type x131 ( x111*x119 ) ;
+const complex_type x132 ( lplr*x97 ) ;
+const complex_type x133 ( x126*x47 ) ;
+const complex_type x134 ( x114*x58*x82 ) ;
+const complex_type x135 ( x128*x78 ) ;
+const complex_type x136 ( x1*x93 ) ;
+const complex_type x137 ( lplr*x16 ) ;
+const complex_type x138 ( x118*x6 ) ;
+const complex_type x139 ( gql*lqlr ) ;
+const complex_type x140 ( x139*x94 ) ;
+const complex_type x141 ( lplr*x101 ) ;
+const complex_type x142 ( lqrl*x93 ) ;
+const complex_type x143 ( gql*x93 ) ;
+const complex_type x144 ( lqlr*x97 ) ;
+const complex_type x145 ( gql*x1 ) ;
+const complex_type x146 ( lplr*x54 ) ;
+const complex_type x147 ( x142*x74 ) ;
+const complex_type x148 ( lqrl*x118 ) ;
+const complex_type x149 ( x101*x46 ) ;
+const complex_type x150 ( x149*x28 ) ;
+const complex_type x151 ( x118*x44 ) ;
+const complex_type x152 ( lplr*x142 ) ;
+const complex_type x153 ( x152*x79 ) ;
+const complex_type x154 ( x11*x148*x52 ) ;
+const complex_type x155 ( lplr*x69 ) ;
+const complex_type x156 ( x137*x144 ) ;
+const complex_type x157 ( x118*x64 ) ;
+const complex_type x158 ( lqrl*x111 ) ;
+const complex_type x159 ( x158*x59 ) ;
+const complex_type x160 ( x11*x152*x62 ) ;
+const complex_type x161 ( x132*x79 ) ;
+const complex_type x162 ( lqlr*x123 ) ;
+const complex_type x163 ( x158*x74 ) ;
+const complex_type x164 ( x123*x59 ) ;
+const complex_type x165 ( x111*x45 ) ;
+const complex_type x166 ( lqlr*x55 ) ;
+const complex_type x167 ( x105*x19 ) ;
+const complex_type x168 ( lqlr*x24 ) ;
+const complex_type x169 ( x103*x137 ) ;
+const complex_type x170 ( gpl*x1 ) ;
+const complex_type x171 ( lplr*x168 ) ;
+const complex_type x172 ( x111*x170 ) ;
+const complex_type x173 ( x103*x45 ) ;
+const complex_type x174 ( x110*x171 ) ;
+const complex_type x175 ( lqlr*x21 ) ;
+const complex_type x176 ( x166*x46 ) ;
+const complex_type x177 ( gpl*x156 ) ;
+const complex_type x178 ( gpl*x157 ) ;
+const complex_type x179 ( x102*x176 ) ;
+const complex_type x180 ( x103*x155 ) ;
+const complex_type x181 ( x162*x170 ) ;
+const complex_type x182 ( gpl*x165 ) ;
+const complex_type x183 ( I*gql ) ;
+const complex_type x184 ( I*gpr ) ;
+const complex_type x185 ( I*gqr ) ;
+const complex_type x186 ( I*gpl ) ;
+const complex_type x187 ( x182*x183 ) ;
+const complex_type x188 ( x163*x186 ) ;
+const complex_type x189 ( x184*x90 ) ;
+const complex_type x190 ( x133*x185 ) ;
+const complex_type x191 ( x180*x183 ) ;
+const complex_type x192 ( x160*x186 ) ;
+const complex_type x193 ( x184*x91 ) ;
+const complex_type x194 ( I*x11 ) ;
+const complex_type x195 ( x108*x194*x88 ) ;
+const complex_type x196 ( -x181*x183 ) ;
+const complex_type x197 ( -x164*x186 ) ;
+const complex_type x198 ( -x184*x84 ) ;
+const complex_type x199 ( -x134*x185 ) ;
+##### EXPS #####
+gp_r
+-lprl*x1*cdpqrl - lprl*x13*x9*cdpqrr - lprl*x40*x9*cdpqrr - lprl*x45*cdpqrl + x11*x8 - x16*cdpqrl + x19*x33*x79 + x19*x61 + x19*x75 + x20*x21 + x24*x26 + x25*x44 + x29*x32 + x3*x6 + x32*x54 + x33*x37 + x36*x42*x8 - x41*x9*cdpqrr + x47*x61 + x47*x75 + x49 + x50 + x51*x8 + x52*x53 + x53*x88 + x56*x57 - x63*cdpqrr + x65 + x66*x67 - x69*cdpqrl + x70 + x72 + x76*x77 + x76*x87 + x77*x79 + x81 + x84 + x86 + x90 + x91
 
----------- GQRR   ------------
+gq_r
+-dpqlr*lqrl*x111 - dpqlr*lqrl*x93 - dpqlr*x123 - dpqlr*x97 - dpqrr*lqrl*x19*x2 - dpqrr*lqrl*x2*x47 - dpqrr*x2*x66 - dpqrr*x87 + gpl*x112 + gpl*x123*x58 + gpl*x124*x35 + gpl*x132*x78 + lprl*x128*x58 + x10*x115 + x10*x117 + x10*x96 + x100*x119*x52*x98 + x102*x113 + x102*x98 + x104*x58 + x104*x73 + x107*x27 + x108*x109 + x109*x118*x119 + x110*x98 + x113*x114 + x116*x35 + x121*x19 + x122*x63 + x122*x78 + x125 + x127 + x129*x63 + x130 + x131*x58 + x131*x73 + x133 + x134 + x135 + x27*x95
 
-const complex_type Dgqrr_cdpqrr_gprr = -lprl*mll*clqrl - lprl*mlr - mrl*clqrl - mrr ; 
-Dgqrr_cdpqrr_gprr*gprr 
-const complex_type Dgqrr_cdpqlr_gpll = -lplr*mrl*clqrl - lplr*mrr - mll*clqrl - mlr ; 
-Dgqrr_cdpqlr_gpll*gpll 
-const complex_type Dgqrr_gqrr_gpll*cgpll = lplr*lqrl*mrl*clplr*clqrl*cmrl + lplr*lqrl*mrl*clqrl*cmll + lplr*lqrl*mrr*clplr*cmrl + lplr*lqrl*mrr*cmll + lplr*mrl*clplr*clqrl*cmrr + lplr*mrl*clqrl*cmlr + lplr*mrr*clplr*cmrr + lplr*mrr*cmlr + lqrl*mll*clplr*clqrl*cmrl + lqrl*mll*clqrl*cmll + lqrl*mlr*clplr*cmrl + lqrl*mlr*cmll + mll*clplr*clqrl*cmrr + mll*clqrl*cmlr + mlr*clplr*cmrr + mlr*cmlr ; 
-const complex_type Dgqrr_gqrr_gprr*cgprr = lprl*lqrl*mll*clprl*clqrl*cmll + lprl*lqrl*mll*clqrl*cmrl + lprl*lqrl*mlr*clprl*cmll + lprl*lqrl*mlr*cmrl + lprl*mll*clprl*clqrl*cmlr + lprl*mll*clqrl*cmrr + lprl*mlr*clprl*cmlr + lprl*mlr*cmrr + lqrl*mrl*clprl*clqrl*cmll + lqrl*mrl*clqrl*cmrl + lqrl*mrr*clprl*cmll + lqrl*mrr*cmrl + mrl*clprl*clqrl*cmlr + mrl*clqrl*cmrr + mrr*clprl*cmlr + mrr*cmrr ; 
-Dgqrr_gqrr_gpll*cgpll*gpll*cgpll Dgqrr_gqrr_gprr*cgprr*gprr*cgprr 
+gp_l
+gql*x136 + gql*x138 + gql*x156 + gql*x157 + gql*x165 + gqr*x112 + lplr*x140*x71 - lplr*x41*x9*cdpqlr - lplr*x68*x9*cdpqlr - x1*cdpqll + x11*x141 + x111*x145 + x124*x36 - x13*x9*cdpqlr + x137*x143 - x137*cdpqll + x139*x141*x24 + x139*x149*x55 + x139*x151 + x140*x55 + x142*x59 + x143*x155 + x143*x45 + x144*x145 + x145*x162 + x146*x94 + x147 + x148*x37 + x150 + x153 + x154 - x155*cdpqll + x159 + x160 + x161 + x163 + x164 + x28*x94 - x40*x9*cdpqlr - x45*cdpqll
 
----------- GPLL   ------------
+gq_l
+-dpqll*x111 - dpqll*x144 - dpqll*x162 - dpqll*x93 - dpqrl*lqlr*x2*x66 - dpqrl*lqlr*x2*x83 - dpqrl*x19*x2 - dpqrl*x2*x47 + gpl*lqlr*x151 + gpl*x136 + gpl*x138 + lqlr*x105*x85 + lqlr*x116*x5 + x102*x171 + x105*x48 + x105*x6 + x105*x64 + x105*x89 + x107*x166 + x114*x176 + x117*x168 + x128*x175 + x144*x170 + x16*x167 + x166*x95 + x167*x21 + x167*x69 + x167*x80 + x168*x96 + x169 + x172 + x173 + x174 + x175*x82*x96 + x177 + x178 + x179 + x180 + x181 + x182
 
-const complex_type Dgpll_dpqlr_gqrr = -lqrl*clplr*cmrl - lqrl*cmll - clplr*cmrr - cmlr ; 
-Dgpll_dpqlr_gqrr*gqrr 
-const complex_type Dgpll_dpqll_gqll = -lqlr*clplr*cmrr - lqlr*cmlr - clplr*cmrl - cmll ; 
-Dgpll_dpqll_gqll*gqll 
-const complex_type Dgpll_gpll_gqll*cgqll = lplr*lqlr*mrl*clplr*cmrr + lplr*lqlr*mrl*cmlr + lplr*lqlr*mrr*clplr*clqlr*cmrr + lplr*lqlr*mrr*clqlr*cmlr + lplr*mrl*clplr*cmrl + lplr*mrl*cmll + lplr*mrr*clplr*clqlr*cmrl + lplr*mrr*clqlr*cmll + lqlr*mll*clplr*cmrr + lqlr*mll*cmlr + lqlr*mlr*clplr*clqlr*cmrr + lqlr*mlr*clqlr*cmlr + mll*clplr*cmrl + mll*cmll + mlr*clplr*clqlr*cmrl + mlr*clqlr*cmll ; 
-const complex_type Dgpll_gpll_gqrr*cgqrr = lplr*lqrl*mrl*clplr*clqrl*cmrl + lplr*lqrl*mrl*clqrl*cmll + lplr*lqrl*mrr*clplr*cmrl + lplr*lqrl*mrr*cmll + lplr*mrl*clplr*clqrl*cmrr + lplr*mrl*clqrl*cmlr + lplr*mrr*clplr*cmrr + lplr*mrr*cmlr + lqrl*mll*clplr*clqrl*cmrl + lqrl*mll*clqrl*cmll + lqrl*mlr*clplr*cmrl + lqrl*mlr*cmll + mll*clplr*clqrl*cmrr + mll*clqrl*cmlr + mlr*clplr*cmrr + mlr*cmlr ; 
-Dgpll_gpll_gqll*cgqll*gqll*cgqll Dgpll_gpll_gqrr*cgqrr*gqrr*cgqrr 
+phi_p
+dpqll*x111*x183 + dpqll*x162*x183 + dpqlr*lqrl*x111*x185 + dpqlr*x123*x185 + dpqrl*lqlr*x183*x2*x83 + dpqrl*x183*x2*x47 + dpqrr*lqrl*x185*x2*x47 + dpqrr*x185*x87 - lplr*x186*x41*x9*cdpqlr - lplr*x186*x68*x9*cdpqlr + I*x106*x54 - x125*x185 + x130*x185 + x135*x185 - x137*x186*cdpqll + I*x146*x95 - x150*x186 + x153*x186 - x155*x186*cdpqll - x159*x186 - x16*x184*cdpqrl + x161*x186 + x169*x183 - x172*x183 + x174*x183 + x177*x183 - x179*x183 - x184*x41*x9*cdpqrr - x184*x49 + x184*x50 - x184*x63*cdpqrr - x184*x69*cdpqrl - x184*x70 + x184*x72 + x184*x86 - x187 - x188 - x189 - x190 + x191 + x192 + x193 + x195 + x196 + x197 + x198 + x199 - I*x51*x96
 
----------- GQLL   ------------
+phi_q
+-dpqll*x144*x183 - dpqll*x162*x183 - dpqlr*x123*x185 - dpqlr*x185*x97 - dpqrl*lqlr*x183*x2*x66 - dpqrl*lqlr*x183*x2*x83 - dpqrr*x185*x2*x66 - dpqrr*x185*x87 + I*gpl*gql*lplr*lqlr*mrl*x0*x15*x30*x42*x92 + I*gpl*gql*lplr*lqlr*mrl*x0*x42*x7*x92*x99 + I*gpl*gql*lqlr*mll*x0*x30*x42*x92 + I*gpl*gqr*lplr*mrl*x12*x15*x30*x42*x9*x92 + I*gpl*gqr*lplr*mrl*x12*x42*x7*x9*x92*x99 + I*gpl*gqr*mll*x12*x30*x42*x9*x92 + I*gpl*mlr*x0*x22*x39*cdpqll + I*gpl*mlr*x39*x9*cdpqlr + I*gpr*gql*lprl*lqlr*mll*x0*x18*x2*x30*x42 + I*gpr*gql*lqlr*mrl*x0*x15*x18*x2*x30*x42 + I*gpr*gql*lqlr*mrl*x0*x2*x42*x7 + I*gpr*gqr*lprl*mll*x12*x18*x2*x30*x42*x9 + I*gpr*gqr*mrl*x12*x15*x18*x2*x30*x42*x9 + I*gpr*gqr*mrl*x12*x2*x42*x7*x9 + I*gpr*lprl*mlr*x0*x22*x39*cdpqrl + I*gpr*lprl*mlr*x39*x9*cdpqrr + lplr*x186*x68*x9*cdpqlr - x115*x194 - x127*x185 - x147*x186 - x154*x186 + x155*x186*cdpqll - x173*x183 - x178*x183 + x184*x63*cdpqrr - x184*x65 + x184*x69*cdpqrl - x184*x81 - x187 - x188 - x189 - x190 - x191 - x192 - x193 - x195 - x196 - x197 - x198 - x199
 
-const complex_type Dgqll_cdpqrl_gprr = -lprl*mll - lprl*mlr*clqlr - mrl - mrr*clqlr ; 
-Dgqll_cdpqrl_gprr*gprr 
-const complex_type Dgqll_cdpqll_gpll = -lplr*mrl - lplr*mrr*clqlr - mll - mlr*clqlr ; 
-Dgqll_cdpqll_gpll*gpll 
-const complex_type Dgqll_gqll_gpll*cgpll = lplr*lqlr*mrl*clplr*cmrr + lplr*lqlr*mrl*cmlr + lplr*lqlr*mrr*clplr*clqlr*cmrr + lplr*lqlr*mrr*clqlr*cmlr + lplr*mrl*clplr*cmrl + lplr*mrl*cmll + lplr*mrr*clplr*clqlr*cmrl + lplr*mrr*clqlr*cmll + lqlr*mll*clplr*cmrr + lqlr*mll*cmlr + lqlr*mlr*clplr*clqlr*cmrr + lqlr*mlr*clqlr*cmlr + mll*clplr*cmrl + mll*cmll + mlr*clplr*clqlr*cmrl + mlr*clqlr*cmll ; 
-const complex_type Dgqll_gqll_gprr*cgprr = lprl*lqlr*mll*clprl*cmlr + lprl*lqlr*mll*cmrr + lprl*lqlr*mlr*clprl*clqlr*cmlr + lprl*lqlr*mlr*clqlr*cmrr + lprl*mll*clprl*cmll + lprl*mll*cmrl + lprl*mlr*clprl*clqlr*cmll + lprl*mlr*clqlr*cmrl + lqlr*mrl*clprl*cmlr + lqlr*mrl*cmrr + lqlr*mrr*clprl*clqlr*cmlr + lqlr*mrr*clqlr*cmrr + mrl*clprl*cmll + mrl*cmrl + mrr*clprl*clqlr*cmll + mrr*clqlr*cmrl ; 
-Dgqll_gqll_gpll*cgpll*gpll*cgpll Dgqll_gqll_gprr*cgprr*gprr*cgprr 
