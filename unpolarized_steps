@@ -1,0 +1,71 @@
+#!/bin/bash
+
+MODEL="models/3C147_2048_97656.25_550000000_model.txt"
+#LTA=""
+
+#SCAN=""
+
+#AMP=""
+
+#NGON=""
+#NGOFF=""
+THRES=0.1
+
+if ! [ -v MODEL ]; then
+	echo "Define MODEL in the file to specify the model file"
+	exit 1
+fi
+
+if ! [ -v LTA ]; then
+	echo "Define LTA in the file to specify the LTA file"
+	exit 1
+fi
+
+if ! [ -v SCAN ]; then
+	echo "Define SCAN number in the file from which the solutions are derived"
+	exit 1
+fi
+
+
+echo "**********************************"
+echo "*****  SOLVING FOR GAINS     *****"
+echo "**********************************"
+
+TAG="UCAN_$1"
+echo src/fullpolphaselbfgsunity -m $MODEL -s $SCAN -t $TAG $LTA
+
+
+echo "**********************************"
+echo "***** FINDING GAINAMP SCALE  *****"
+echo "**********************************"
+
+echo src/findgainampscaling -s $SCAN -t $TAG $LTA
+
+if ! [ -v AMP ]; then
+	echo "Define AMP to specify the gain amplitude scaling"
+	exit 1
+fi
+
+echo "**********************************"
+echo "*****    WRITE GWB GAINS     *****"
+echo "**********************************"
+
+echo python python/write_gwb_solutions.py -a $AMP $TAG
+
+echo "**********************************"
+echo "*****  XP FROM NOISE DIODE   *****"
+echo "**********************************"
+
+if ! [ -v NGON ]; then
+	echo "Define NGON to specify the NG ON scan"
+	exit 1
+fi
+
+if ! [ -v NGOF ]; then
+	echo "Define NGOF to specify the NG OFF scan"
+	exit 1
+fi
+
+XAG="XPNG_$NGON_$NGOF"
+echo src/xpfromnoise -a $NGON -k $NGOFF -o $XAG -T $THRES $LTA
+
