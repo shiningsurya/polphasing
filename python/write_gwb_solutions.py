@@ -18,14 +18,14 @@ of the solutions read by GWB is the same throughout
 import os
 import sys
 import math
-import cmath
 
 ATOL     = 1E-2
 MAXNCHAN = 16384
 
 def absisclose( g, val, abs_tol=ATOL ):
     m  = math.sqrt ( g.real*g.real + g.imag*g.imag )
-    return math.isclose ( m, 0.0, abs_tol=ATOL )
+    #return math.isclose ( m, 0.0, abs_tol=ATOL )
+    return m <= ATOL
 
 class GainTable:
     """
@@ -85,7 +85,7 @@ def get_args():
 def process_amp ( c, amp ):
     """ complex to amp in string """
     mag = math.sqrt ( c.real*c.real + c.imag*c.imag )
-    if mag <= 1E-3 : mag = 1.0
+    mag = max ( mag, 1E3 )
     return "%.5f" % (amp*mag)
 
 def process_phs ( c ):
@@ -173,7 +173,8 @@ if __name__ == "__main__":
 
                 if add_xphase and gxp:
                     _xp    = gxp[ant, ichan]
-                    gain   = gain / _xp
+                    if absisclose ( _xp, 0. ): gain = 0.0
+                    else: gain   = gain / _xp
 
                 amp[ant].append ( process_amp ( gain, args.ampscaling ) )
                 phs[ant].append ( process_phs ( gain ) )
