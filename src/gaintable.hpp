@@ -94,7 +94,7 @@ namespace gaintable {
 	};
 
 	/* initialize gaintables */
-	gaintable_t prepare_gaintables ( int nchan );
+	gaintable_t prepare_gaintables ( int nchan, const gain_type gt = gain_type(0.0, 0.0) );
 
 	gaintable_t read_complex_solutions ( const std::string& infile );
 

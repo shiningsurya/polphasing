@@ -20,7 +20,12 @@ import sys
 import math
 import cmath
 
+ATOL     = 1E-2
 MAXNCHAN = 16384
+
+def absisclose( g, val, abs_tol=ATOL ):
+    m  = math.sqrt ( g.real*g.real + g.imag*g.imag )
+    return math.isclose ( m, 0.0, abs_tol=ATOL )
 
 class GainTable:
     """
@@ -73,7 +78,7 @@ def get_args():
     add ('tag', help="Stem/tag that was passed to polphase")
     add ('-a','--amp', help='amplitude scaling, computed using :find_gainamp_scaling:', required=True, type=float, dest='ampscaling')
     add ('-O', '--outdir', help='Create an output directory here', default='./', dest='odir')
-    add ('-x', '--xphase', help='Put xphase into GWB tables', action='store_true', dest='xphase')
+    add ('-x', '--xphase', help='Put xphase into GWB tables, :_xp.gains: file', dest='xphase')
     add ('-l', '--leakage', help='Put determinant of leakages into GWB table', action='store_true', dest='leakage')
     return agp.parse_args()
 
@@ -119,7 +124,7 @@ if __name__ == "__main__":
 
     gxp  = None
     if args.xphase:
-        gxp  = GainTable ( args.tag + "_xp.gains" )
+        gxp  = GainTable ( args.xphase )
 
     drl  = None
     dlr  = None
@@ -155,8 +160,7 @@ if __name__ == "__main__":
         ##
         for ichan in range(MAXNCHAN):
             for ant in gt.ants:
-
-                if cmath.isclose ( gt[ant,ichan], 0., abs_tol=1E-7 ):
+                if absisclose ( gt[ant,ichan], 0. ):
                     gain = 1.0
                 else:
                     gain = 1.0 / gt[ant,ichan]
@@ -167,8 +171,8 @@ if __name__ == "__main__":
                     det    = 1.0 - leakrl*leaklr
                     gain   = gain / det
 
-                if add_xphase and args.xphase:
-                    _xp    = xp[ant, ichan]
+                if add_xphase and gxp:
+                    _xp    = gxp[ant, ichan]
                     gain   = gain / _xp
 
                 amp[ant].append ( process_amp ( gain, args.ampscaling ) )

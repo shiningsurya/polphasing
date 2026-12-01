@@ -108,6 +108,65 @@ void LTA::time_average (int iscan, vf_type& inout) {
 	std::transform ( inout.begin(), inout.end(), inout.begin(), [nrecs] (float &i) { return i / nrecs; } );
 }
 
+void LTA::time_average (int iscan, vf_type& mean, vf_type& std) {
+	/* sanity check */
+	if (iscan >= linfo.scans) throw std::runtime_error ("Chosen scan out of range.");
+
+	int  data_off  = linfo.lhdr.data_off;
+	int  data_size = linfo.lhdr.data_size;
+
+	/* mean, std should be nbaselines*nchannels complex */
+	/* but complex is stored as real, imaginary */
+	/* so we compute for real imaginary separately  */
+	/* inout is actually float32, so we double  */
+
+	/* another sanity check*/
+	/* nd = (nbaselines * nchannels) */
+	int    nd    = data_size / sizeof(float);
+	if ( mean.size() != nd ) throw std::runtime_error ("Vector size should be ltahdr.data_size.");
+	if ( std.size() != nd ) throw std::runtime_error ("Vector size should be ltahdr.data_size.");
+	mean.reserve ( 2 * nbaselines * nchannels );
+	std.reserve  ( 2 * nbaselines * nchannels );
+
+	/* seek in file */
+	rewind (fp);
+	ltaseek (fp, linfo.stab[iscan].start_rec + linfo.srecs, recl);
+
+	/* nrecs records for this scan */
+	int nrecs  = linfo.stab[iscan].recs;
+
+	/* space to read */
+	vb_type dbuf ( recl );
+
+	/* in this loop, E[x] and E[x*x] are computed */
+	/* the non central moments */
+	
+	for (int irec = 0; irec < nrecs; irec++) {
+
+		/* read record from file */
+		if ( fread ( dbuf.data(), recl, 1, fp ) != 1 ) 
+			throw std::runtime_error ("Incomplete read while time averaging.");
+
+		/* data offset, cast as float */
+		float *ddata = reinterpret_cast<float*>(dbuf.data() + data_off);
+
+		/* add to mean | addition */
+		//std::transform ( inout.begin(), inout.end(), ddata );
+		std::transform ( mean.data(), mean.data() + nd, ddata, mean.data(), std::plus<float>() );
+
+		/* add to std  | squared addition */
+		std::transform ( std.data(), std.data() + nd, ddata, std.data(), [] (float d, float r) { return d += r*r;} );
+
+	} /* rec loop */
+
+	/* mean must be rescaled */
+	std::transform ( mean.begin(), mean.end(), mean.begin(), [nrecs] (float &i) { return i / nrecs; } );
+
+	/* std must be sqrt(std - mean*mean) */
+	std::transform ( std.begin(), std.end(), mean.begin(), std.begin(), [nrecs] (float s, float m) { return std::sqrt( (s/nrecs) - m*m );} );
+
+}
+
 std::ostream& operator<< (std::ostream& os, const LTA & l) {
 	os << "i "  << "Scan  " << "Nrecs" << std::endl;
 
