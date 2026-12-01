@@ -328,7 +328,7 @@ int main(int argc, char *argv[]) {
 #ifdef TIMING
 		end   = std::chrono::high_resolution_clock::now();
 		std::chrono::duration<double,std::milli> duration = end - start;
-		logger.time   [ ichan ]  = duration.count();
+		logger.time   [ ichan ]  += duration.count();
 #endif
 
 		logger.sse    [ ichan ]  = cost[0] + cost[1] + cost[2] + cost[3];

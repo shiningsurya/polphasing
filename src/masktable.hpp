@@ -13,7 +13,7 @@
 #include "gaintable.hpp"
 
 namespace masktable {
-	using mask_type   = uint8_t;
+	using mask_type   = int;
 	using antname_t   = std::array<char,4>;
 	using mask_t      = std::vector<mask_type>;
 	using masktable_t = std::map< antname_t, mask_t>;

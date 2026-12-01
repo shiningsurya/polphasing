@@ -5,10 +5,12 @@ inline std::ostream& operator<< (std::ostream& os, const masktable::antname_t& a
 	os << a[0] << a[1] << a[2] << a[3];
 	return os;
 }
+/*
 inline std::ostream& operator<< (std::ostream& os, const masktable::mask_type& a ) {
 	os << static_cast<int>(a);
 	return os;
 }
+*/
 
 int masktable::write_masktables (const masktable_t& gt, const std::string& outfile) {
 
