@@ -85,7 +85,7 @@ def get_args():
 def process_amp ( c, amp ):
     """ complex to amp in string """
     mag = math.sqrt ( c.real*c.real + c.imag*c.imag )
-    mag = max ( mag, 1E3 )
+    mag = min ( mag, 1E3 )
     return "%.5f" % (amp*mag)
 
 def process_phs ( c ):
