@@ -8,8 +8,8 @@ MODEL="models/3C147_2048_97656.25_550000000_model.txt"
 #AMP=""
 
 #NGON=""
-#NGOFF=""
-THRES=0.1
+#NGOF=""
+THRES=1
 
 if ! [ -v MODEL ]; then
 	echo "Define MODEL in the file to specify the model file"
@@ -31,7 +31,7 @@ echo "**********************************"
 echo "*****  SOLVING FOR GAINS     *****"
 echo "**********************************"
 
-TAG="UCAN_$1"
+TAG="UCAN_$SCAN"
 echo src/fullpolphaselbfgsunity -m $MODEL -s $SCAN -t $TAG $LTA
 
 
@@ -67,5 +67,10 @@ if ! [ -v NGOF ]; then
 fi
 
 XAG="XPNG_$NGON_$NGOF"
-echo src/xpfromnoise -a $NGON -k $NGOFF -o $XAG -T $THRES $LTA
+echo src/xpfromnoise -a $NGON -k $NGOF -l $TAG -o $XAG -T $THRES $LTA
 
+echo "**********************************"
+echo "*****    WRITE GWB GAINS     *****"
+echo "**********************************"
+
+echo python python/write_gwb_solutions.py -a $AMP -x $XAG"_xp.gains" $TAG
