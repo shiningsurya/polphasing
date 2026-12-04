@@ -121,8 +121,8 @@ int main(int argc, char *argv[]) {
 
 	/* other files */
 	const std::string path_gain_rr    = tag + std::string("_rr.gains");
-	const std::string path_gain_rl    = tag + std::string("_rl.gains");
-	const std::string path_gain_lr    = tag + std::string("_lr.gains");
+	//const std::string path_gain_rl    = tag + std::string("_rl.gains");
+	//const std::string path_gain_lr    = tag + std::string("_lr.gains");
 	const std::string path_gain_ll    = tag + std::string("_ll.gains");
 
 	std::cout << "[inputs] lta="   << lta_path << std::endl;
@@ -154,8 +154,8 @@ int main(int argc, char *argv[]) {
 	/*      READ GAIN FILE                 */
 	/***************************************/
 	gaintable::gaintable_t g_rr  = gaintable::read_complex_solutions ( path_gain_rr );
-	gaintable::gaintable_t g_rl  = gaintable::read_complex_solutions ( path_gain_rl );
-	gaintable::gaintable_t g_lr  = gaintable::read_complex_solutions ( path_gain_lr );
+	//gaintable::gaintable_t g_rl  = gaintable::read_complex_solutions ( path_gain_rl );
+	//gaintable::gaintable_t g_lr  = gaintable::read_complex_solutions ( path_gain_lr );
 	gaintable::gaintable_t g_ll  = gaintable::read_complex_solutions ( path_gain_ll );
 
 	/***************************************/
@@ -245,13 +245,13 @@ int main(int argc, char *argv[]) {
 
 			/* get gains */
 			const LBFGS::complex_type g1rr ( g_rr[ant1][ichan] );
-			const LBFGS::complex_type g1rl ( g_rl[ant1][ichan] );
-			const LBFGS::complex_type g1lr ( g_lr[ant1][ichan] );
+			//const LBFGS::complex_type g1rl ( g_rl[ant1][ichan] );
+			//const LBFGS::complex_type g1lr ( g_lr[ant1][ichan] );
 			const LBFGS::complex_type g1ll ( g_ll[ant1][ichan] );
 
 			const LBFGS::complex_type g2rr ( g_rr[ant2][ichan] );
-			const LBFGS::complex_type g2rl ( g_rl[ant2][ichan] );
-			const LBFGS::complex_type g2lr ( g_lr[ant2][ichan] );
+			//const LBFGS::complex_type g2rl ( g_rl[ant2][ichan] );
+			//const LBFGS::complex_type g2lr ( g_lr[ant2][ichan] );
 			const LBFGS::complex_type g2ll ( g_ll[ant2][ichan] );
 
 			//const LBFGS::complex_type det1 ( 1.0 - (g1rl/g1rr)*(g1lr/g1ll) );
