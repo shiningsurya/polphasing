@@ -24,7 +24,7 @@ class CustomPythonPrinter(PythonCodePrinter):
         # Intercept when the exponent is exactly 2
         if exp == 2:
             base_str = self._print(base)
-            return f"{base_str}2"
+            return f"({base_str} * {base_str})"
         elif exp == 3:
             base_str = self._print(base)
             return f"({base_str} * {base_str} * {base_str})"
