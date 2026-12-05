@@ -1,11 +1,19 @@
 #!/bin/bash
 
-MODEL="models/3C147_2048_97656.25_550000000_model.txt"
+MODEL="models/3C48_2048_97656.25_550000000_model.txt"
 #LTA=""
 
+## scan number with known model
 #SCAN=""
 
+## unknown model scan
+#CCAN=""
+
+## gain amplitudes
+## AMP is when generating with known source
+## CAMP is when generating with unknown source
 #AMP=""
+#CAMP=""
 
 #NGON=""
 #NGOF=""
@@ -74,3 +82,33 @@ echo "*****    WRITE GWB GAINS     *****"
 echo "**********************************"
 
 echo python python/write_gwb_solutions.py -a $AMP -x $XAG"_xp.gains" $TAG
+
+
+if ! [ -v CCAN ]; then
+	echo "Define scan number unknown model"
+	exit 1
+fi
+
+CAG="UCAN_$CCAN"
+echo "**********************************"
+echo "*** SOLVING FOR DIAG GAINS     ***"
+echo "**********************************"
+
+echo src/diagpolphaselbfgsunity -s $CCAN -t $CAG -l $TAG $LTA
+
+echo "**********************************"
+echo "***** FINDING GAINAMP RATIO  *****"
+echo "**********************************"
+
+echo src/findgainratio -k $TAG -u $CAG -s $AMP 
+
+if ! [ -v CAMP ]; then
+	echo "Define CAMP to specify the gain amplitude scaling to continue "
+	exit 1
+fi
+
+echo "**********************************"
+echo "*****    WRITE GWB GAINS     *****"
+echo "**********************************"
+
+echo python python/write_gwb_solutions.py -a $CAMP $CAG -x $XAG

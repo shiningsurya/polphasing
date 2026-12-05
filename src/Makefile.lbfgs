@@ -13,7 +13,6 @@ fullpolphaselbfgsunity: fullpolphaselbfgsunity.C $(LBFGSSOLVER)
 diagpolphaselbfgsunity: diagpolphaselbfgsunity.C $(LBFGSSOLVER) 
 	g++ -O0 -o $@ -g -std=c++11 -DLBFGS_FLOAT=64 -DLBFGS_IEEE_FLOAT=1 -DTIMING  diagpolphaselbfgsunity.C LBFGSdiagonalunity.C $(LBFGSSOLVER) $(LTA) $(MISC) 
 
-
 diagpolphaselbfgsleakage: diagpolphaselbfgsleakage.C $(LBFGSSOLVER) 
 	g++ -O2 -o $@ -g -std=c++11 -DLBFGS_FLOAT=64 -DLBFGS_IEEE_FLOAT=1 -DTIMING  diagpolphaselbfgsleakage.C LBFGSpolarized.C masktable.C $(LBFGSSOLVER) $(LTA) $(MISC) 
 
